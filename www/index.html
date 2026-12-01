@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ders Çalışma</title>
+<style>
+:root{--bg:#ffffff;--card:#f3f4f6;--fg:#1a1a1a;--sub:#6b7280;--accent:#2563eb;--accent-fg:#ffffff;--muted:#e5e7eb;--ok:#16a34a;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111214;--card:#1c1e22;--fg:#f2f2f2;--sub:#9ca3af;--accent:#3b82f6;--muted:#2a2c30;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#111214;--card:#1c1e22;--fg:#f2f2f2;--sub:#9ca3af;--accent:#3b82f6;--muted:#2a2c30;--ok:#4ade80}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px}
+header h1{font-size:20px;margin:0}
+#credit{background:var(--accent);color:var(--accent-fg);padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.wrap{flex:1;display:flex;min-height:0}
+nav{width:108px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--muted);padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
+nav button{background:none;border:0;border-left:3px solid transparent;color:var(--sub);font:inherit;font-size:14px;text-align:left;padding:14px 8px 14px 12px;white-space:nowrap}
+nav button.on{color:var(--accent);font-weight:700;border-left-color:var(--accent)}
+main{flex:1;min-width:0;overflow-y:auto;padding:8px 12px 16px}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px;margin:4px auto 14px;width:fit-content}
+.seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:8px 14px;border-radius:999px}
+.seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.dial{width:100%;max-width:260px;display:block;margin:0 auto}
+.face{fill:var(--card);stroke:var(--muted);stroke-width:4}
+.arc{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round}
+.tk{stroke:var(--sub);stroke-width:1}
+.tk.big{stroke:var(--fg);stroke-width:2.5}
+.crown{fill:var(--muted)}
+.hand{stroke-linecap:round}
+.h-fg{stroke:var(--fg)}
+.h-ac{stroke:var(--accent)}
+.dot{fill:var(--accent)}
+.hole{fill:var(--card)}
+.num{fill:var(--fg);font-size:16px;font-weight:600;text-anchor:middle}
+#time{font-size:min(13vw,52px);font-variant-numeric:tabular-nums;font-weight:200;text-align:center;margin:14px 0 4px;letter-spacing:1px}
+#time small{font-size:.5em;color:var(--sub);font-weight:300}
+.ctl{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:14px}
+.rb{width:72px;height:72px;border-radius:50%;border:0;font:inherit;font-size:15px;font-weight:600;background:var(--muted);color:var(--fg)}
+.rb.main{background:var(--accent);color:var(--accent-fg);width:84px;height:84px;font-size:17px}
+.rb:active{opacity:.8}
+.hint{text-align:center;color:var(--sub);font-size:13px;margin-top:18px;line-height:1.5}
+.note{background:var(--card);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub);margin-bottom:12px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
+.item .ic{font-size:26px}
+.item .tx{flex:1;min-width:0}
+.item .nm{font-weight:600}
+.item .sb{font-size:13px;color:var(--sub)}
+.ok{color:var(--ok)}
+.item input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);flex:none}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+.card .top{display:flex;align-items:center;gap:10px}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.stp{display:flex;flex-direction:column;gap:4px}
+.stp button{width:44px;height:32px;border:0;border-radius:8px;background:var(--muted);color:var(--fg);font-size:14px}
+.val{font-size:20px;font-weight:600;min-width:64px;text-align:center}
+.val small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.buyb{flex:1;min-width:90px;border:0;border-radius:999px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-fg)}
+.empty{text-align:center;color:var(--sub);margin-top:60px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><h1 id="title">Kronometre</h1><div id="credit">0,00 kredi</div></header>
+<div class="wrap">
+<nav id="nav">
+  <button data-tab="timer">Kronometre</button>
+  <button data-tab="apps">Uygulamalar</button>
+  <button data-tab="store">Mağaza</button>
+</nav>
+<main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+var APPS=[
+ {id:'ig',name:'Instagram',ic:'📸',m:135},{id:'tt',name:'TikTok',ic:'🎵',m:98},
+ {id:'yt',name:'YouTube',ic:'▶️',m:72},{id:'wa',name:'WhatsApp',ic:'💬',m:55},
+ {id:'x',name:'X',ic:'🐦',m:30},{id:'gm',name:'Oyun',ic:'🎮',m:84}];
+var KEY='krono-v1',S={credits:0,locked:{},until:{},style:'stopwatch'};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.credits=+p.credits||0;S.locked=p.locked||{};S.until=p.until||{};if(p.style==='clock')S.style='clock';}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var tab='timer',running=false,elapsed=0,last=Date.now(),lastSave=0,sel={};
+var main=document.getElementById('main'),creditEl=document.getElementById('credit'),titleEl=document.getElementById('title'),toastEl=document.getElementById('toast');
+var TITLES={timer:'Kronometre',apps:'Uygulamalar',store:'Mağaza'};
+function pad(n){return n<10?'0'+n:''+n}
+function fc(n){return n.toFixed(2).replace('.',',')}
+function fm(m){var h=Math.floor(m/60);return (h?h+' sa ':'')+(m%60)+' dk'}
+function fth(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+pad(m%60)+':'+pad(s%60)+'<small>.'+pad(Math.floor((ms%1000)/10))+'</small>'}
+function rem(ms){var s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)}
+var tt;function toast(t){toastEl.textContent=t;toastEl.className='show';clearTimeout(tt);tt=setTimeout(function(){toastEl.className=''},2200)}
+function active(id){return S.until[id]&&S.until[id]>Date.now()}
+function cyOf(){return S.style==='clock'?100:110}
+function dial(){
+ var clock=S.style==='clock',cy=cyOf(),r=clock?92:88,h='',i;
+ h+='<svg viewBox="0 0 200 '+(clock?200:210)+'" class="dial">';
+ if(!clock)h+='<rect x="90" y="2" width="20" height="8" rx="3" class="crown"/><rect x="95" y="9" width="10" height="9" class="crown"/>';
+ h+='<circle cx="100" cy="'+cy+'" r="'+r+'" class="face"/>';
+ if(!clock)h+='<circle id="arc" cx="100" cy="110" r="88" class="arc" stroke-dasharray="553" stroke-dashoffset="553" transform="rotate(-90 100 110)"/>';
+ for(i=0;i<60;i++){var big=i%5===0;h+='<line x1="100" x2="100" y1="'+(cy-(r-10))+'" y2="'+(cy-(r-(big?22:16)))+'" class="tk'+(big?' big':'')+'" transform="rotate('+(i*6)+' 100 '+cy+')"/>'}
+ if(clock){
+  h+='<text x="100" y="54" class="num">12</text><text x="150" y="106" class="num">3</text><text x="100" y="158" class="num">6</text><text x="50" y="106" class="num">9</text>';
+  h+='<line id="hh" x1="100" y1="100" x2="100" y2="54" class="hand h-fg" stroke-width="5"/>';
+  h+='<line id="hm" x1="100" y1="100" x2="100" y2="32" class="hand h-fg" stroke-width="3.5"/>';
+  h+='<line id="hs" x1="100" y1="116" x2="100" y2="24" class="hand h-ac" stroke-width="1.8"/>';
+  h+='<circle cx="100" cy="100" r="5" class="dot"/><circle cx="100" cy="100" r="2" class="hole"/>';
+ }else{
+  h+='<line id="hs" x1="100" y1="124" x2="100" y2="48" class="hand h-ac" stroke-width="3"/>';
+  h+='<circle cx="100" cy="110" r="6" class="dot"/><circle cx="100" cy="110" r="2.5" class="hole"/>';
+ }
+ return h+'</svg>';
+}
+function updateTimer(){
+ var t=document.getElementById('time');if(!t)return;
+ t.innerHTML=fth(elapsed);
+ var tot=elapsed/1000,sec=tot%60,min=(tot/60)%60,hr=(tot/3600)%12,cy=cyOf();
+ var hs=document.getElementById('hs');if(hs)hs.setAttribute('transform','rotate('+(sec*6)+' 100 '+cy+')');
+ if(S.style==='clock'){
+  var hm=document.getElementById('hm'),hh=document.getElementById('hh');
+  if(hm)hm.setAttribute('transform','rotate('+(min*6)+' 100 100)');
+  if(hh)hh.setAttribute('transform','rotate('+(hr*30)+' 100 100)');
+ }else{
+  var arc=document.getElementById('arc');if(arc)arc.setAttribute('stroke-dashoffset',(553*(1-sec/60)).toFixed(1));
+ }
+}
+function view(){
+ titleEl.textContent=TITLES[tab];
+ [].forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b.dataset.tab===tab?'on':''});
+ var h='';
+ if(tab==='timer'){
+  h='<div class="seg"><button data-act="style" data-v="stopwatch"'+(S.style==='stopwatch'?' class="on"':'')+'>Kronometre</button><button data-act="style" data-v="clock"'+(S.style==='clock'?' class="on"':'')+'>Saat</button></div>'+
+  dial()+'<div id="time"></div>'+
+  '<div class="ctl"><button class="rb" data-act="reset">Sıfırla</button><button class="rb main" data-act="toggle">'+(running?'Durdur':'Başlat')+'</button></div>'+
+  '<div class="hint">Açıkken kredi kazanırsın<br>1 saat = 5 kredi · 1 dk = 0,08 kredi</div>';
+ }else if(tab==='apps'){
+  h='<div class="note">Demo: uygulama listesi ve süreler örnektir, gerçek kilit yoktur. Kutuyu işaretleyince uygulama kilitlenir.</div>';
+  APPS.forEach(function(a){
+   h+='<div class="item"><div class="ic">'+a.ic+'</div><div class="tx"><div class="nm">'+a.name+'</div><div class="sb">Bugün: '+fm(a.m)+(S.locked[a.id]?(active(a.id)?' · <span class="ok">geçici açık</span>':' · kilitli'):'')+'</div></div><input type="checkbox" data-id="'+a.id+'"'+(S.locked[a.id]?' checked':'')+'></div>';
+  });
+ }else{
+  var L=APPS.filter(function(a){return S.locked[a.id]});
+  if(!L.length)h='<div class="empty">Henüz kilitli uygulama yok.<br>Uygulamalar sekmesinden bir uygulama seç.</div>';
+  L.forEach(function(a){
+   var n=sel[a.id]||1;
+   h+='<div class="card"><div class="top"><div style="font-size:26px">'+a.ic+'</div><div class="tx"><div style="font-weight:600">'+a.name+'</div><div style="font-size:13px;color:var(--sub)">'+(active(a.id)?'Açık · kalan <span class="ok" id="rem-'+a.id+'">'+rem(S.until[a.id]-Date.now())+'</span>':'Kilitli')+'</div></div></div>'+
+   '<div class="buy"><div class="stp"><button data-act="up" data-id="'+a.id+'">▲</button><button data-act="down" data-id="'+a.id+'">▼</button></div><div class="val">'+n+' dk<small>= '+n+' kredi</small></div><button class="buyb" data-act="buy" data-id="'+a.id+'">Satın al</button></div></div>';
+  });
+ }
+ main.innerHTML=h;
+ if(tab==='timer')updateTimer();
+}
+main.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ var act=b.dataset.act,id=b.dataset.id;
+ if(act==='toggle'){running=!running;last=Date.now();view()}
+ else if(act==='reset'){running=false;elapsed=0;view()}
+ else if(act==='style'){S.style=b.dataset.v==='clock'?'clock':'stopwatch';save();view()}
+ else if(act==='up'){var mx=Math.max(1,Math.floor(S.credits));sel[id]=Math.min(mx,(sel[id]||1)+1);view()}
+ else if(act==='down'){sel[id]=Math.max(1,(sel[id]||1)-1);view()}
+ else if(act==='buy'){
+  var n=sel[id]||1;
+  if(S.credits<n){toast('Yetersiz kredi');return}
+  S.credits-=n;S.until[id]=Math.max(S.until[id]||0,Date.now())+n*60000;sel[id]=1;save();view();toast(n+' dk kullanım hakkı alındı');
+ }
+});
+main.addEventListener('change',function(e){
+ var c=e.target;if(c.type!=='checkbox')return;
+ var id=c.dataset.id;
+ if(c.checked){S.locked[id]=true}else{delete S.locked[id];delete S.until[id]}
+ save();view();
+});
+document.getElementById('nav').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;view();
+});
+function tick(){
+ var now=Date.now(),dt=now-last;last=now;
+ if(running){elapsed+=dt;S.credits+=dt/1000*5/3600}
+ var expired=false;
+ Object.keys(S.until).forEach(function(id){
+  if(S.until[id]<=now){delete S.until[id];expired=true;var a=APPS.filter(function(x){return x.id===id})[0];if(a)toast(a.name+' süresi bitti, tekrar kilitlendi')}
+ });
+ if(expired&&tab!=='timer')view();
+ creditEl.textContent=fc(S.credits)+' kredi';
+ if(tab==='timer')updateTimer();
+ else if(tab==='store'){Object.keys(S.until).forEach(function(id){var r=document.getElementById('rem-'+id);if(r)r.textContent=rem(S.until[id]-now)})}
+ if(now-lastSave>2000){lastSave=now;save()}
+ requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+view();tick();
+})();
+</script>
+</body>
+</html>
